@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprensión lectora: La leyenda del pehuén</title>
+    <!-- Tailwind CSS para diseño rápido y bonito -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente amigable para niños -->
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f0f9ff;
+        }
+        h1, h2, h3 {
+            font-family: 'Comic Neue', cursive;
+        }
+        .highlight-yellow {
+            background-color: #fef08a; /* Amarillo suave */
+            border-bottom: 2px solid #eab308;
+            cursor: pointer;
+        }
+        .highlight-yellow:hover {
+            background-color: #fde047;
+        }
+        .selection-tool {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 50;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        /* Estilos para feedback */
+        .correct-answer {
+            background-color: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 10px;
+            margin-top: 5px;
+            display: none;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-left: 4px solid #ef4444;
+            padding: 10px;
+            margin-top: 5px;
+            display: none;
+        }
+        .rationale {
+            font-size: 0.9em;
+            color: #4b5563;
+            margin-top: 5px;
+        }
+        .tooltip-text {
+            visibility: hidden;
+            width: 120px;
+            background-color: black;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px 0;
+            position: absolute;
+            z-index: 1;
+            bottom: 100%;
+            left: 50%;
+            margin-left: -60px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Barra de Navegación -->
+    <nav class="bg-teal-600 text-white p-4 shadow-lg sticky top-0 z-40">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Actividad: La leyenda del pehuén</h1>
+            <div class="text-sm bg-teal-700 px-3 py-1 rounded-full">4º Básico - Preparación SIMCE</div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Columna Izquierda: Texto e Imagen -->
+        <div class="bg-white rounded-xl shadow-md p-6 lg:sticky lg:top-24 h-fit overflow-y-auto max-h-screen">
+            <!-- Ilustración SVG del Pehuén (Araucaria) -->
+            <div class="w-full h-48 bg-gradient-to-b from-blue-100 to-green-100 rounded-lg mb-6 flex justify-center items-end overflow-hidden relative border border-blue-200">
+                <!-- Sol -->
+                <div class="absolute top-4 right-4 w-12 h-12 bg-yellow-400 rounded-full opacity-80"></div>
+                <!-- Montañas -->
+                <div class="absolute bottom-0 w-full h-24 bg-gray-300 transform skew-y-6 origin-bottom-left"></div>
+                <div class="absolute bottom-0 right-0 w-3/4 h-32 bg-gray-400 transform -skew-y-3 origin-bottom-right"></div>
+                
+                <!-- Árbol Pehuén (SVG Inline) -->
+                <svg width="200" height="180" viewBox="0 0 100 100" class="z-10 mb-2">
+                    <!-- Tronco -->
+                    <rect x="45" y="40" width="10" height="60" fill="#5D4037" />
+                    <!-- Ramas características (paraguas) -->
+                    <path d="M50 40 L20 30 L50 35 L80 30 Z" fill="#2E7D32" />
+                    <path d="M50 35 L25 25 L50 30 L75 25 Z" fill="#388E3C" />
+                    <path d="M50 30 L30 20 L50 25 L70 20 Z" fill="#4CAF50" />
+                    <!-- Nieve en la base -->
+                    <path d="M0 90 Q50 85 100 90 L100 100 L0 100 Z" fill="white" opacity="0.8" />
+                </svg>
+                <div class="absolute bottom-2 left-2 text-xs text-gray-500 italic">Ilustración: Bosque de Pehuenes</div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-teal-700 mb-4">La leyenda del pehuén</h2>
+            
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4 text-sm">
+                <p class="font-bold text-blue-800">💡 Instrucción interactiva:</p>
+                <p>Lee el texto atentamente. Si encuentras una pista que te ayude a responder, <strong>selecciónala con el mouse</strong> y presiona el botón <span class="bg-yellow-200 px-1 rounded border border-yellow-400">✏️ Destacar</span> que aparecerá abajo.</p>
+            </div>
+
+            <div id="text-content" class="prose text-justify leading-relaxed text-lg space-y-4">
+                <p>Hace mucho tiempo, el pueblo pehuenche vivía cerca de los bosques de pehuenes o araucarias. Ellos se reunían bajo ellos para rezar, hacer ofrendas y colgar regalos en sus ramas, pero no cosechaban sus frutos porque pensaban que eran venenosos y que no se podían comer. Un año, el invierno fue muy crudo y duró mucho tiempo. La gente se había quedado sin recursos: los ríos estaban congelados, los pájaros habían emigrado y los árboles esperaban la primavera.</p>
+                
+                <p>La tierra estaba completamente cubierta de nieve. Muchos de los pehuenches resistían el hambre, pero los niños y los ancianos se estaban muriendo. Nguenechen, el Dios creador, no escuchaba las plegarias. También él parecía dormido. Entonces, el Lonko, el jefe de la comunidad, decidió que los jóvenes partieran en busca de alimento por todas las regiones vecinas.</p>
+
+                <p>Entre los que partieron había un muchacho que empezó a recorrer una región de montañas arenosas y áridas, barridas sin tregua por el viento. Un día regresaba hambriento y muerto de frío, con las manos vacías y la vergüenza de no haber encontrado nada para llevar a casa. Repentinamente, un anciano desconocido se puso a su lado. Caminaron juntos un buen rato y el muchacho le habló de su tribu, de los niños, los enfermos y de los ancianos a los que, tal vez, ya no volvería a ver a su regreso.</p>
+
+                <p>El viejo lo miró con extrañeza y le preguntó: “¿los piñones no son suficientemente buenos para ustedes? Cuando caen del pehuén ya están maduros y con una sola piña se alimenta a una familia entera”. El muchacho le contestó que siempre habían creído que Nguenechen prohibía comerlos por ser venenosos y que, además, eran muy duros. Entonces el viejo le explicó que era necesario hervir los piñones en mucha agua o tostarlos al fuego. Apenas le hubo dado estas indicaciones, el anciano se alejó y el joven volvió a encontrarse solo.</p>
+
+                <p>El muchacho siguió su camino, pensando en lo que había escuchado. Apenas llegó al bosque, buscó bajo los árboles y guardó en su manto todos los frutos que encontró. Los llevó ante el Lonko y le contó las instrucciones del anciano.</p>
+
+                <p>El jefe escuchó atentamente al joven; se quedó un rato en silencio y finalmente dijo: Ese viejo no puede ser otro que Nguenechen, que bajó otra vez para salvarnos. Vamos, no desdeñemos este regalo que nos hace. La tribu entera participó de los preparativos de la comida. Muchos salieron a buscar más piñones; se acarreó el agua y se encendió el fuego. Después tostaron, hirvieron y comieron los piñones que habían recogido. Fue una fiesta inolvidable. Se dice que, desde ese día, los mapuches que viven junto al árbol del pehuén y que se llaman a sí mismos pehuenche, nunca más pasaron hambre y esperan que nunca tan precioso árbol les sea arrebatado.</p>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Preguntas -->
+        <div class="bg-gray-50 p-6 rounded-xl shadow-inner border border-gray-200">
+            <h3 class="text-xl font-bold text-gray-800 mb-6 border-b-2 border-teal-500 pb-2">🧠 Desafío de comprensión</h3>
+            
+            <form id="quiz-form" onsubmit="event.preventDefault(); checkAnswers();">
+                
+                <!-- Pregunta 1: Emoción -->
+                <div class="mb-8 bg-white p-4 rounded shadow-sm">
+                    <p class="font-bold text-lg mb-3">1. ¿Cómo se <strong>sentía</strong> el muchacho cuando regresaba a su hogar <strong>antes de encontrar</strong> al anciano?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q1" value="A" class="form-radio h-5 w-5 text-teal-600">
+                            <span>A) Esperanzado por ver a su familia.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q1" value="B" class="form-radio h-5 w-5 text-teal-600">
+                            <span>B) Avergonzado y triste por no llevar comida.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q1" value="C" class="form-radio h-5 w-5 text-teal-600">
+                            <span>C) Enojado con el Lonko por haberlo enviado.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q1" value="D" class="form-radio h-5 w-5 text-teal-600">
+                            <span>D) Indiferente ante el hambre de su tribu.</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q1" class="text-sm rounded mt-2"></div>
+                </div>
+
+                <!-- Pregunta 2: Propósito -->
+                <div class="mb-8 bg-white p-4 rounded shadow-sm">
+                    <p class="font-bold text-lg mb-3">2. ¿Con qué <strong>propósito</strong> el anciano le enseñó al joven cómo preparar los piñones?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q2" value="A" class="form-radio h-5 w-5 text-teal-600">
+                            <span>A) Para demostrar que él era un dios poderoso.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q2" value="B" class="form-radio h-5 w-5 text-teal-600">
+                            <span>B) Para burlarse de la ignorancia de los pehuenches.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q2" value="C" class="form-radio h-5 w-5 text-teal-600">
+                            <span>C) Para que el joven pudiera alimentarse solo a él mismo.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q2" value="D" class="form-radio h-5 w-5 text-teal-600">
+                            <span>D) Para que la tribu tuviera alimento y pudiera sobrevivir.</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q2" class="text-sm rounded mt-2"></div>
+                </div>
+
+                <!-- Pregunta 3: Reacción -->
+                <div class="mb-8 bg-white p-4 rounded shadow-sm">
+                    <p class="font-bold text-lg mb-3">3. ¿Cómo <strong>reaccionó</strong> el Lonko al escuchar las instrucciones que trajo el joven?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q3" value="A" class="form-radio h-5 w-5 text-teal-600">
+                            <span>A) Se rió y pensó que era una broma de mal gusto.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q3" value="B" class="form-radio h-5 w-5 text-teal-600">
+                            <span>B) Escuchó atentamente y creyó que era un regalo divino.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q3" value="C" class="form-radio h-5 w-5 text-teal-600">
+                            <span>C) Se enfureció porque el joven trajo frutos prohibidos.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q3" value="D" class="form-radio h-5 w-5 text-teal-600">
+                            <span>D) Ignoró al joven y mandó a buscar comida a otro lado.</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q3" class="text-sm rounded mt-2"></div>
+                </div>
+
+                <!-- Pregunta 4: Característica -->
+                <div class="mb-8 bg-white p-4 rounded shadow-sm">
+                    <p class="font-bold text-lg mb-3">4. ¿Qué <strong>característica</strong> del pueblo Pehuenche se <strong>destaca</strong> al final de la leyenda?</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q4" value="A" class="form-radio h-5 w-5 text-teal-600">
+                            <span>A) Su desconfianza hacia los extraños.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q4" value="B" class="form-radio h-5 w-5 text-teal-600">
+                            <span>B) Su gratitud y valoración sagrada del pehuén.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q4" value="C" class="form-radio h-5 w-5 text-teal-600">
+                            <span>C) Su capacidad para emigrar como los pájaros.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-gray-100 rounded cursor-pointer">
+                            <input type="radio" name="q4" value="D" class="form-radio h-5 w-5 text-teal-600">
+                            <span>D) Su miedo permanente a Nguenechen.</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q4" class="text-sm rounded mt-2"></div>
+                </div>
+
+                <!-- Pregunta 5: Teoría sobre Leyendas -->
+                <div class="mb-8 bg-blue-50 border border-blue-200 p-4 rounded shadow-sm">
+                    <p class="font-bold text-lg mb-3 text-blue-800">5. Teoría literaria: ¿Por qué este texto es una <strong>leyenda</strong> y no un cuento cualquiera?</p>
+                    <p class="text-sm text-gray-600 mb-2">Recuerda: Las leyendas explican el origen de algo y se transmiten oralmente.</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 p-2 hover:bg-white rounded cursor-pointer">
+                            <input type="radio" name="q5" value="A" class="form-radio h-5 w-5 text-teal-600">
+                            <span>A) Porque tiene un autor conocido que firmó el libro.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-white rounded cursor-pointer">
+                            <input type="radio" name="q5" value="B" class="form-radio h-5 w-5 text-teal-600">
+                            <span>B) Porque narra hechos reales con fechas exactas.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-white rounded cursor-pointer">
+                            <input type="radio" name="q5" value="C" class="form-radio h-5 w-5 text-teal-600">
+                            <span>C) Porque intenta explicar el origen del pueblo pehuenche y su alimento sagrado de forma fantástica.</span>
+                        </label>
+                        <label class="flex items-center space-x-3 p-2 hover:bg-white rounded cursor-pointer">
+                            <input type="radio" name="q5" value="D" class="form-radio h-5 w-5 text-teal-600">
+                            <span>D) Porque es una historia muy breve y divertida sobre animales.</span>
+                        </label>
+                    </div>
+                    <div id="feedback-q5" class="text-sm rounded mt-2"></div>
+                </div>
+
+                <!-- Pregunta 6: Opinión y Pensamiento Crítico -->
+                <div class="mb-8 bg-purple-50 border border-purple-200 p-4 rounded shadow-sm">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-2xl">🤔</span>
+                        <h4 class="font-bold text-purple-800 text-lg">Pregunta de opinión (Pensamiento crítico)</h4>
+                    </div>
+                    <p class="mb-3 font-semibold">¿Crees que el Lonko <strong>actuó correctamente</strong> al <strong>confiar inmediatamente</strong> en el mensaje que trajo el muchacho?</p>
+                    <p class="text-sm text-gray-600 mb-2 italic">Para responder bien: 1. Toma una postura (Sí/No). 2. Repite parte de la pregunta. 3. Justifica usando evidencia del texto.</p>
+                    
+                    <textarea id="q6-text" rows="4" class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-purple-400 focus:outline-none" placeholder="Escribe tu respuesta aquí..."></textarea>
+                    
+                    <div id="feedback-q6" class="hidden mt-4 bg-white p-4 rounded border border-purple-200">
+                        <p class="font-bold text-purple-700 mb-2">Autoevaluación: ¿Cumpliste con esto?</p>
+                        <ul class="list-none space-y-2 text-sm">
+                            <li class="flex items-center gap-2">✅ <strong>Postura:</strong> ¿Dijiste claramente si te pareció correcto o no?</li>
+                            <li class="flex items-center gap-2">✅ <strong>Formato:</strong> ¿Empezaste diciendo "Yo creo que el Lonko actuó correctamente..." o similar?</li>
+                            <li class="flex items-center gap-2">✅ <strong>Evidencia:</strong> ¿Mencionaste que el pueblo moría de hambre o que creyeron que era Nguenechen?</li>
+                        </ul>
+                        <p class="mt-2 text-xs text-gray-500">Ejemplo de respuesta completa: <em>"Yo creo que el Lonko actuó correctamente, porque su pueblo se estaba muriendo de hambre y nieve, y al escuchar al joven, su sabiduría le dijo que el anciano era Nguenechen enviando ayuda."</em></p>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transform transition hover:-translate-y-1 text-xl">
+                    📤 Enviar Respuestas
+                </button>
+
+                <button type="button" onclick="resetQuiz()" class="w-full mt-4 bg-gray-300 hover:bg-gray-400 text-gray-700 font-bold py-2 px-6 rounded-lg transition">
+                    🔄 Intentar de nuevo
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Botón flotante para destacar -->
+    <div class="selection-tool">
+        <button onclick="highlightSelection()" class="bg-yellow-400 hover:bg-yellow-500 text-yellow-900 font-bold py-2 px-4 rounded-full shadow-lg flex items-center gap-2 transition transform hover:scale-105">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+            </svg>
+            ✏️ Destacar Pista
+        </button>
+        <button onclick="clearHighlights()" class="mt-2 bg-red-100 hover:bg-red-200 text-red-600 text-xs font-bold py-1 px-3 rounded-full shadow block mx-auto">
+            Borrar todo
+        </button>
+    </div>
+
+    <script>
+        // Lógica de Destacado (Highlighter)
+        function highlightSelection() {
+            const selection = window.getSelection();
+            if (!selection.rangeCount) return;
+
+            const range = selection.getRangeAt(0);
+            const selectedText = selection.toString();
+
+            if (selectedText.length < 2) {
+                alert("Selecciona un poco más de texto para destacar.");
+                return;
+            }
+
+            // Verificar si la selección está dentro del área de texto
+            const textContainer = document.getElementById('text-content');
+            if (!textContainer.contains(range.commonAncestorContainer)) {
+                alert("Por favor, selecciona solo texto de la leyenda.");
+                return;
+            }
+
+            try {
+                const span = document.createElement("span");
+                span.className = "highlight-yellow";
+                span.title = "Pista destacada";
+                range.surroundContents(span);
+                selection.removeAllRanges(); // Quitar selección azul nativa
+            } catch (e) {
+                alert("Intenta seleccionar texto dentro de un mismo párrafo, sin cruzar espacios grandes.");
+            }
+        }
+
+        function clearHighlights() {
+            const highlights = document.querySelectorAll('.highlight-yellow');
+            highlights.forEach(span => {
+                const parent = span.parentNode;
+                parent.replaceChild(document.createTextNode(span.textContent), span);
+                parent.normalize(); // Unir nodos de texto adyacentes
+            });
+        }
+
+        // Lógica del Quiz
+        const correctAnswers = {
+            q1: { 
+                answer: 'B', 
+                rationale: "Correcto. El texto dice explícitamente: 'regresaba hambriento y muerto de frío, con las manos vacías y la vergüenza de no haber encontrado nada'." 
+            },
+            q2: { 
+                answer: 'D', 
+                rationale: "¡Muy bien! El anciano le explica que 'con una sola piña se alimenta a una familia entera', enseñándole para salvarlos del hambre." 
+            },
+            q3: { 
+                answer: 'B', 
+                rationale: "Exacto. El texto dice: 'El jefe escuchó atentamente... se quedó un rato en silencio y finalmente dijo: Ese viejo no puede ser otro que Nguenechen'." 
+            },
+            q4: { 
+                answer: 'B', 
+                rationale: "Correcto. Al final, 'nunca más pasaron hambre y esperan que nunca tan precioso árbol les sea arrebatado'. Valoran el regalo." 
+            },
+            q5: { 
+                answer: 'C', 
+                rationale: "¡Excelente! Has identificado el propósito de la leyenda: explicar el origen de algo (los pehuenches y el consumo del piñón) con elementos fantásticos." 
+            }
+        };
+
+        function checkAnswers() {
+            let score = 0;
+            const total = 5;
+
+            // Revisar preguntas 1 a 5
+            for (let i = 1; i <= 5; i++) {
+                const qName = 'q' + i;
+                const options = document.getElementsByName(qName);
+                let selected = null;
+                
+                for (const option of options) {
+                    if (option.checked) selected = option.value;
+                }
+
+                const feedbackDiv = document.getElementById(`feedback-${qName}`);
+                feedbackDiv.style.display = 'block';
+                feedbackDiv.className = 'text-sm rounded mt-2 p-3';
+
+                if (selected === correctAnswers[qName].answer) {
+                    score++;
+                    feedbackDiv.innerHTML = `<strong>✅ Correcto:</strong> ${correctAnswers[qName].rationale}`;
+                    feedbackDiv.classList.add('bg-green-100', 'text-green-800', 'border-l-4', 'border-green-500');
+                    feedbackDiv.classList.remove('bg-red-100', 'text-red-800', 'border-red-500');
+                } else {
+                    feedbackDiv.innerHTML = `<strong>❌ Incorrecto.</strong> La respuesta correcta era la opción <strong>${correctAnswers[qName].answer}</strong>. <br><em>${correctAnswers[qName].rationale}</em>`;
+                    feedbackDiv.classList.add('bg-red-100', 'text-red-800', 'border-l-4', 'border-red-500');
+                    feedbackDiv.classList.remove('bg-green-100', 'text-green-800', 'border-green-500');
+                }
+            }
+
+            // Mostrar feedback de la pregunta de opinión
+            document.getElementById('feedback-q6').classList.remove('hidden');
+
+            alert(`Has obtenido ${score} de ${total} en la parte de selección múltiple. Revisa la rúbrica para tu respuesta de opinión.`);
+        }
+
+        function resetQuiz() {
+            document.getElementById("quiz-form").reset();
+            for (let i = 1; i <= 5; i++) {
+                const feedbackDiv = document.getElementById(`feedback-q${i}`);
+                feedbackDiv.style.display = 'none';
+                feedbackDiv.innerHTML = '';
+            }
+            document.getElementById('feedback-q6').classList.add('hidden');
+            clearHighlights();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
